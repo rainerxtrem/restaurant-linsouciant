@@ -34,6 +34,15 @@ export interface ImageField {
   hint?: string;
 }
 
+/** Interrupteur (afficher / masquer un élément de la page). */
+export interface ToggleField {
+  key: string;
+  label: string;
+  type: "toggle";
+  default: boolean;
+  hint?: string;
+}
+
 /** Lien vers un autre écran de l'admin (contenu géré ailleurs). */
 export interface LinkField {
   key: string;
@@ -43,7 +52,7 @@ export interface LinkField {
   hint?: string;
 }
 
-export type ContentField = TextField | ImageField | LinkField;
+export type ContentField = TextField | ImageField | LinkField | ToggleField;
 
 export interface PageSection {
   title: string;
@@ -90,6 +99,14 @@ export const SITE_PAGES: SitePageDef[] = [
       {
         title: "Bandeau « Bons cadeaux » (sous la vidéo)",
         fields: [
+          { key: "giftEnabled", label: "Afficher le bandeau", type: "toggle", default: true },
+          {
+            key: "giftLinkEnabled",
+            label: "Afficher le bouton « Offrir un bon cadeau »",
+            type: "toggle",
+            default: true,
+            hint: "Le bouton reste caché tant que la page Bons cadeaux est masquée (Navigation), pour ne pas mener à une page introuvable.",
+          },
           { key: "giftKicker", label: "Petit titre", type: "text", default: { fr: "Pour les fêtes", en: "For the holidays" } },
           {
             key: "giftText",
@@ -99,9 +116,9 @@ export const SITE_PAGES: SitePageDef[] = [
               fr: "Pensez à nos bons cadeaux : offrez un moment à table à L'Insouciant, à savourer quand on le souhaite.",
               en: "Think of our gift vouchers: give a moment at L'Insouciant's table, to enjoy whenever they like.",
             },
-            hint: "Vide = bandeau masqué. Masqué aussi si la page Bons cadeaux est désactivée.",
+            hint: "Vide = bandeau masqué.",
           },
-          { key: "giftLink", label: "Lien", type: "text", default: { fr: "Offrir un bon cadeau", en: "Give a gift voucher" } },
+          { key: "giftLink", label: "Texte du bouton", type: "text", default: { fr: "Offrir un bon cadeau", en: "Give a gift voucher" } },
         ],
       },
       {

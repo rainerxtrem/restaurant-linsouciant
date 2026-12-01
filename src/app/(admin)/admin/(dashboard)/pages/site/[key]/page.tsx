@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db/prisma";
 import { getSiteSettings } from "@/lib/services/settings.service";
-import { getPageDef, type ImageField, type LinkField, type TextField } from "@/lib/content/pages";
+import { getPageDef, type ImageField, type LinkField, type TextField, type ToggleField } from "@/lib/content/pages";
 import { getStoredContent, resolveDefault } from "@/lib/content/page-content";
 import { PageContentForm, type FormSection } from "@/components/admin/page-content-form";
 
@@ -39,6 +39,17 @@ export default async function EditSitePage({ params }: { params: Promise<{ key: 
             const href =
               f.href === "/admin/pages?slug=la-maison" && housePage ? `/admin/pages/${housePage.id}` : f.href;
             return { kind: "link" as const, key: f.key, label: f.label, hint: f.hint ?? null, href };
+          }
+          if (field.type === "toggle") {
+            const f = field as ToggleField;
+            const on = stored[f.key]?.on;
+            return {
+              kind: "toggle" as const,
+              key: f.key,
+              label: f.label,
+              hint: f.hint ?? null,
+              value: typeof on === "boolean" ? on : f.default,
+            };
           }
           if (field.type === "image") {
             const f = field as ImageField;

@@ -108,7 +108,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
       {/* ---------------------------------------------------------------- */}
       {/* Bandeau bons cadeaux (discret, éditable dans Pages → Accueil)   */}
       {/* ---------------------------------------------------------------- */}
-      {c.text("giftText") && shown("/bons-cadeaux") ? (
+      {c.flag("giftEnabled") && c.text("giftText") ? (
         <section className="border-b border-ink-900/10 bg-cream-100">
           <Reveal className="container flex flex-col items-center gap-4 py-10 text-center sm:flex-row sm:justify-center sm:gap-6 sm:text-left">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold-400/15 text-gold-600">
@@ -118,9 +118,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
               {c.text("giftKicker") ? <p className="kicker">{c.text("giftKicker")}</p> : null}
               <p className="mt-1.5 font-display text-lg font-light italic leading-snug text-ink-800">{c.text("giftText")}</p>
             </div>
-            <Link href="/bons-cadeaux" className="link-underline shrink-0 sm:ml-4">
-              {c.text("giftLink")}
-            </Link>
+            {c.flag("giftLinkEnabled") && shown("/bons-cadeaux") ? (
+              <Link href="/bons-cadeaux" className="link-underline shrink-0 sm:ml-4">
+                {c.text("giftLink")}
+              </Link>
+            ) : null}
           </Reveal>
         </section>
       ) : null}

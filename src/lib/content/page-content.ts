@@ -4,10 +4,10 @@ import type { Media } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import type { Locale } from "@/i18n/routing";
 import { getSiteSettings } from "@/lib/services/settings.service";
-import { allFields, getPageDef, type ImageField, type TextDefault, type TextField } from "@/lib/content/pages";
+import { allFields, getPageDef, type ImageField, type TextDefault, type TextField, type ToggleField } from "@/lib/content/pages";
 
 /** Valeur stockée pour un champ dans PageContent.data. */
-export type StoredValue = { fr?: string; en?: string; mediaId?: string | null };
+export type StoredValue = { fr?: string; en?: string; mediaId?: string | null; on?: boolean };
 export type StoredData = Record<string, StoredValue>;
 
 export const getStoredContent = cache(async (key: string): Promise<StoredData> => {
@@ -30,6 +30,8 @@ export interface PageContent {
   text(key: string): string;
   /** Photo du champ, ou null (la page applique alors sa photo par défaut). */
   image(key: string): Media | null;
+  /** Interrupteur : valeur choisie dans l'admin, sinon valeur par défaut. */
+  flag(key: string): boolean;
 }
 
 /**
@@ -46,9 +48,16 @@ export const getPageContent = cache(async (pageKey: string, locale: Locale): Pro
 
   const texts = new Map<string, string>();
   const mediaIds = new Map<string, string>();
+  const flags = new Map<string, boolean>();
 
   for (const field of fields) {
     if (field.type === "link") continue;
+    if (field.type === "toggle") {
+      const f = field as ToggleField;
+      const stored_ = stored[f.key]?.on;
+      flags.set(f.key, typeof stored_ === "boolean" ? stored_ : f.default);
+      continue;
+    }
     if (field.type === "image") {
       const f = field as ImageField;
       const id = f.setting ? (s[f.setting] as string | null) : (stored[f.key]?.mediaId ?? null);
@@ -75,6 +84,7 @@ export const getPageContent = cache(async (pageKey: string, locale: Locale): Pro
 
   return {
     text: (key) => texts.get(key) ?? "",
+    flag: (key) => flags.get(key) ?? false,
     image: (key) => {
       const id = mediaIds.get(key);
       return id ? (byId.get(id) ?? null) : null;

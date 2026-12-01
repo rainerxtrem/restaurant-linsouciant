@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdmin } from "@/lib/auth/permissions";
-import { allFields, getPageDef, type ImageField, type TextField } from "@/lib/content/pages";
+import { allFields, getPageDef, type ImageField, type TextField, type ToggleField } from "@/lib/content/pages";
 import { resolveDefault, type StoredData } from "@/lib/content/page-content";
 
 export type PageContentState = { error?: string; success?: boolean };
@@ -13,6 +13,7 @@ export type PageContentState = { error?: string; success?: boolean };
 const payloadSchema = z.object({
   texts: z.record(z.object({ fr: z.string().max(5000), en: z.string().max(5000) })),
   images: z.record(z.string().cuid().nullable()),
+  toggles: z.record(z.boolean()).default({}),
 });
 
 // Vidéo d'accueil : URL absolue ou chemin local (/hero-video.mp4).
@@ -31,7 +32,7 @@ export async function savePageContentAction(
   if (typeof raw !== "string") return { error: "Requête invalide." };
   const parsed = payloadSchema.safeParse(JSON.parse(raw));
   if (!parsed.success) return { error: "Texte trop long (5000 caractères max par champ)." };
-  const { texts, images } = parsed.data;
+  const { texts, images, toggles } = parsed.data;
 
   const row = await prisma.pageContent.findUnique({ where: { key: pageKey } });
   const data: StoredData = { ...((row?.data as StoredData | null) ?? {}) };
@@ -39,6 +40,15 @@ export async function savePageContentAction(
 
   for (const field of allFields(def)) {
     if (field.type === "link") continue;
+
+    if (field.type === "toggle") {
+      const f = field as ToggleField;
+      if (!(f.key in toggles)) continue;
+      // Valeur par défaut : rien à stocker.
+      if (toggles[f.key] === f.default) delete data[f.key];
+      else data[f.key] = { on: toggles[f.key] };
+      continue;
+    }
 
     if (field.type === "image") {
       const f = field as ImageField;

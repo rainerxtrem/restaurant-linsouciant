@@ -25,7 +25,8 @@ export type FormField =
       defaults: { fr: string; en: string } | null;
     }
   | { kind: "image"; key: string; label: string; hint: string | null; current: Img }
-  | { kind: "link"; key: string; label: string; hint: string | null; href: string };
+  | { kind: "link"; key: string; label: string; hint: string | null; href: string }
+  | { kind: "toggle"; key: string; label: string; hint: string | null; value: boolean };
 
 export interface FormSection {
   title: string;
@@ -48,6 +49,9 @@ export function PageContentForm({ pageKey, sections }: { pageKey: string; sectio
   const [images, setImages] = useState<Record<string, Img>>(
     Object.fromEntries(allFields.filter((f) => f.kind === "image").map((f) => [f.key, (f as { current: Img }).current]))
   );
+  const [toggles, setToggles] = useState<Record<string, boolean>>(
+    Object.fromEntries(allFields.filter((f) => f.kind === "toggle").map((f) => [f.key, (f as { value: boolean }).value]))
+  );
   const [picker, setPicker] = useState<string | null>(null);
 
   const setText = (key: string, lang: "fr" | "en", value: string) =>
@@ -62,6 +66,7 @@ export function PageContentForm({ pageKey, sections }: { pageKey: string; sectio
 
   const payload = JSON.stringify({
     texts,
+    toggles,
     images: Object.fromEntries(Object.entries(images).map(([k, v]) => [k, v?.id ?? null])),
   });
 
@@ -84,6 +89,33 @@ export function PageContentForm({ pageKey, sections }: { pageKey: string; sectio
                     <Link href={field.href} className="flex items-center gap-1 text-wine-700 hover:underline">
                       Modifier <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                     </Link>
+                  </div>
+                );
+              }
+
+              if (field.kind === "toggle") {
+                const on = toggles[field.key] ?? false;
+                return (
+                  <div key={field.key} className="flex items-start gap-3">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={on}
+                      aria-label={field.label}
+                      onClick={() => setToggles((t) => ({ ...t, [field.key]: !on }))}
+                      className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${on ? "bg-wine-700" : "bg-ink-200"}`}
+                    >
+                      <span
+                        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : "translate-x-0.5"}`}
+                      />
+                    </button>
+                    <div>
+                      <p className="text-sm text-ink-800">
+                        {field.label}{" "}
+                        <span className={on ? "text-green-700" : "text-ink-400"}>— {on ? "activé" : "désactivé"}</span>
+                      </p>
+                      {field.hint ? <p className="mt-0.5 max-w-xl text-xs text-ink-400">{field.hint}</p> : null}
+                    </div>
                   </div>
                 );
               }
