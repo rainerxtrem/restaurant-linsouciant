@@ -88,6 +88,23 @@ export const SITE_PAGES: SitePageDef[] = [
         ],
       },
       {
+        title: "Bandeau « Bons cadeaux » (sous la vidéo)",
+        fields: [
+          { key: "giftKicker", label: "Petit titre", type: "text", default: { fr: "Pour les fêtes", en: "For the holidays" } },
+          {
+            key: "giftText",
+            label: "Texte",
+            type: "textarea",
+            default: {
+              fr: "Pensez à nos bons cadeaux : offrez un moment à table à L'Insouciant, à savourer quand on le souhaite.",
+              en: "Think of our gift vouchers: give a moment at L'Insouciant's table, to enjoy whenever they like.",
+            },
+            hint: "Vide = bandeau masqué. Masqué aussi si la page Bons cadeaux est désactivée.",
+          },
+          { key: "giftLink", label: "Lien", type: "text", default: { fr: "Offrir un bon cadeau", en: "Give a gift voucher" } },
+        ],
+      },
+      {
         title: "Section « En cuisine »",
         fields: [
           { key: "aboutImage", label: "Photo", type: "image", setting: "aboutImageId" },
