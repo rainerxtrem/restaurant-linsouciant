@@ -21,3 +21,11 @@ export function checkRateLimit(key: string, limit: number, windowMs: number): bo
   bucket.count += 1;
   return true;
 }
+
+/**
+ * Réinitialise le compteur d'une clé (ex. après une connexion réussie), pour
+ * ne pas pénaliser un utilisateur légitime ayant fait quelques essais avant.
+ */
+export function resetRateLimit(key: string): void {
+  buckets.delete(key);
+}
