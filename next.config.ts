@@ -19,7 +19,10 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
   "form-action 'self'",
   "script-src 'self' 'unsafe-inline' https://sdk.zenchef.com https://*.zenchef.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  // Le SDK Zenchef charge sa feuille de style (sdk.zenchef.com/v1/sdk.css) :
+  // c'est elle qui fixe le bouton de réservation en bas à droite. Bloquée,
+  // l'iframe du bouton retombe en fin de page.
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://sdk.zenchef.com https://*.zenchef.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://fonts.gstatic.com",
   "connect-src 'self' https://*.zenchef.com",
