@@ -78,6 +78,12 @@ RUN chmod +x ./docker-entrypoint.sh
 EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
+# Mémoire : tas JavaScript plafonné à 256 Mo (le ramasse-miettes travaille
+# plus tôt au lieu de laisser la mémoire grossir), et télémétrie Next coupée.
+ENV NODE_OPTIONS="--max-old-space-size=256" \
+    NEXT_TELEMETRY_DISABLED=1
 
 ENTRYPOINT ["./docker-entrypoint.sh"]
-CMD ["npm", "start"]
+# Next lancé directement par node, sans `npm start` : le processus npm
+# restait en mémoire (~50 Mo) uniquement pour surveiller Next.
+CMD ["node", "node_modules/next/dist/bin/next", "start"]

@@ -40,8 +40,21 @@ const nextConfig: NextConfig = {
   // pdfkit et ses fichiers de métriques de polices sont donc présents tels
   // quels dans node_modules.
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "**" }],
+    // Seules les images du site passent par l'optimiseur (les médias sont
+    // servis en relatif, /media/...). Avant : n'importe quel domaine, ce qui
+    // laissait n'importe qui faire télécharger et redimensionner des images
+    // extérieures par le serveur (coût mémoire/CPU).
+    remotePatterns: [{ protocol: "https", hostname: "restaurant-linsouciant.fr" }],
+    // Images optimisées gardées 30 jours en cache disque au lieu de 60 s :
+    // évite de recalculer sans cesse les mêmes photos (pics de mémoire).
+    minimumCacheTTL: 2592000,
+    // Pas de variante 3840 px : inutile pour ce site, et la plus coûteuse
+    // à générer en mémoire.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
   },
+  // Pas de cache de rendu en mémoire (les pages sont dynamiques) : le cache
+  // éventuel reste sur disque au lieu d'occuper jusqu'à 50 Mo de RAM.
+  cacheMaxMemorySize: 0,
   async headers() {
     return [
       {
